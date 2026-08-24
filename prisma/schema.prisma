@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model JobRecord {
+  id           String    @id // jobId (UUID matching BullMQ)
+  queueName    String
+  type         String
+  payload      Json
+  status       String    // waiting, active, completed, failed, delayed, cancelled
+  attempts     Int       @default(0)
+  maxAttempts  Int
+  result       Json?
+  errorMessage String?
+  requestedBy  String?
+  createdAt    DateTime  @default(now())
+  startedAt    DateTime?
+  completedAt  DateTime?
+}
