@@ -32,7 +32,7 @@ export const AuditService = {
 
   async updateJobStatus(
     jobId: string,
-    status: 'active' | 'completed' | 'failed' | 'delayed' | 'cancelled',
+    status: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'cancelled',
     extra: { attempts?: number; result?: any; errorMessage?: string } = {}
   ) {
     try {

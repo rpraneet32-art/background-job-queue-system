@@ -8,7 +8,7 @@ export const validatePayload = (schema: z.ZodSchema<any>) => {
       next();
     } catch (err: any) {
       if (err instanceof z.ZodError) {
-        res.status(400).json({ error: 'Validation failed', details: err.errors });
+        res.status(400).json({ error: 'Validation failed', details: (err as z.ZodError<any>).issues });
         return;
       }
       next(err);

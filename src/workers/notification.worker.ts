@@ -1,55 +1,122 @@
 import { Worker, Job } from 'bullmq';
-import * as admin from 'firebase-admin';
+import { initializeApp, cert } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
 import { notificationQueueName, redisConnection } from '../queues';
 import { config } from '../config';
 import { logger } from '../config/logger';
+import { PermanentError, TransientError } from './errors';
 
 let isFirebaseInitialized = false;
 
 if (config.firebase.projectId && config.firebase.clientEmail && config.firebase.privateKey) {
-  admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: config.firebase.projectId,
-      clientEmail: config.firebase.clientEmail,
-      privateKey: config.firebase.privateKey.replace(/\\n/g, '\n'),
-    }),
-  });
-  isFirebaseInitialized = true;
-  logger.info('Firebase Admin initialized');
+  try {
+    initializeApp({
+      credential: cert({
+        projectId: config.firebase.projectId,
+        clientEmail: config.firebase.clientEmail,
+        privateKey: config.firebase.privateKey.replace(/\\n/g, '\n'),
+      }),
+    });
+    isFirebaseInitialized = true;
+    logger.info('Firebase Admin initialized for push notifications');
+  } catch (err) {
+    logger.error({ err }, 'Failed to initialize Firebase Admin');
+  }
 } else {
-  logger.warn('Firebase config missing. Notifications will be mocked.');
+  logger.warn('Firebase config missing. Notifications will run in simulated/mock mode.');
 }
 
 export const notificationWorker = new Worker(
   notificationQueueName,
   async (job: Job) => {
-    logger.info({ jobId: job.id }, 'Processing notification job');
-    const { tokens, title, body, data } = job.data;
+    logger.info({ jobId: job.id, attempt: job.attemptsMade + 1 }, 'Processing notification job');
+    const { channel = 'push', tokens, recipients, title, body, data } = job.data;
 
-    if (!tokens || !Array.isArray(tokens) || tokens.length === 0) {
-      throw new Error('tokens array is required');
+    const targets = tokens || recipients;
+    if (!targets || !Array.isArray(targets) || targets.length === 0) {
+      throw new PermanentError('Notification requires at least one target in "tokens" or "recipients"');
     }
 
+    if (!title || !body) {
+      throw new PermanentError('"title" and "body" are required for notification');
+    }
+
+    // ── In-App Notification Channel ──
+    if (channel === 'in-app') {
+      logger.info({ jobId: job.id, recipientCount: targets.length }, 'Dispatched in-app notification');
+      const recipientStatuses = targets.map((recipient) => ({
+        recipient,
+        status: 'delivered',
+        channel: 'in-app',
+        deliveredAt: new Date().toISOString(),
+      }));
+
+      return {
+        channel: 'in-app',
+        total: targets.length,
+        delivered: targets.length,
+        failed: 0,
+        recipientStatuses,
+      };
+    }
+
+    // ── Push Notification Channel (FCM or Mock) ──
     if (!isFirebaseInitialized) {
-      logger.info({ jobId: job.id, tokens, title }, 'Mock sending notification');
-      // Simulate network delay
-      await new Promise(r => setTimeout(r, 500));
-      return { successCount: tokens.length, failureCount: 0, mocked: true };
+      logger.info({ jobId: job.id, targetCount: targets.length, title }, 'Mock push notification dispatched');
+      await new Promise((resolve) => setTimeout(resolve, 300)); // Simulate async provider latency
+
+      const recipientStatuses = targets.map((token) => ({
+        token,
+        status: 'delivered',
+        channel: 'push',
+        deliveredAt: new Date().toISOString(),
+      }));
+
+      return {
+        channel: 'push',
+        mocked: true,
+        total: targets.length,
+        delivered: targets.length,
+        failed: 0,
+        recipientStatuses,
+      };
     }
 
-    const message = {
-      notification: { title, body },
-      data,
-      tokens,
-    };
+    try {
+      const message = {
+        notification: { title, body },
+        data: data || {},
+        tokens: targets,
+      };
 
-    const response = await admin.messaging().sendMulticast(message);
-    logger.info({ jobId: job.id, success: response.successCount }, 'Notifications sent');
+      const response = await getMessaging().sendEachForMulticast(message);
 
-    return {
-      successCount: response.successCount,
-      failureCount: response.failureCount,
-    };
+      const recipientStatuses = targets.map((token, index) => {
+        const resp = response.responses[index];
+        return {
+          token,
+          status: resp.success ? 'delivered' : 'failed',
+          error: resp.error ? resp.error.message : undefined,
+          messageId: resp.messageId,
+        };
+      });
+
+      logger.info(
+        { jobId: job.id, successCount: response.successCount, failureCount: response.failureCount },
+        'Push notifications sent via FCM'
+      );
+
+      return {
+        channel: 'push',
+        total: targets.length,
+        delivered: response.successCount,
+        failed: response.failureCount,
+        recipientStatuses,
+      };
+    } catch (err: any) {
+      logger.error({ err, jobId: job.id }, 'Push notification provider error');
+      throw new TransientError(`FCM delivery failure: ${err.message}`);
+    }
   },
   {
     connection: redisConnection,

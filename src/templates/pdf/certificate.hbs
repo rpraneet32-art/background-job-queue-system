@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    body {
+      font-family: 'Georgia', serif;
+      margin: 0;
+      padding: 40px;
+      background: #fdfbf7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 90vh;
+      box-sizing: border-box;
+    }
+    .border-outer {
+      border: 8px double #1e3a8a;
+      padding: 30px;
+      width: 90%;
+      text-align: center;
+      background: #ffffff;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.03);
+    }
+    .header { font-size: 36px; text-transform: uppercase; color: #1e3a8a; letter-spacing: 4px; margin-bottom: 10px; }
+    .subheader { font-size: 16px; font-style: italic; color: #64748b; margin-bottom: 30px; }
+    .presented-to { font-size: 16px; color: #334155; margin-bottom: 10px; }
+    .recipient-name { font-size: 34px; font-weight: bold; color: #0f172a; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 0 40px 10px; margin-bottom: 25px; }
+    .description { font-size: 16px; line-height: 1.6; color: #475569; max-width: 650px; margin: 0 auto 40px; }
+    .signatures { display: flex; justify-content: space-around; margin-top: 50px; }
+    .sig-block { border-top: 1px solid #94a3b8; width: 200px; padding-top: 8px; font-size: 13px; color: #334155; }
+    .cert-id { margin-top: 30px; font-size: 11px; color: #94a3b8; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="border-outer">
+    <div class="header">Certificate of Completion</div>
+    <div class="subheader">This is proudly presented to</div>
+
+    <div class="recipient-name">{{recipientName}}</div>
+
+    <div class="description">
+      For successfully completing <strong>{{courseOrEventName}}</strong>
+      {{#if issueDate}}on {{issueDate}}{{/if}}.
+      {{#if achievementDetails}}<br>{{achievementDetails}}{{/if}}
+    </div>
+
+    <table style="width: 80%; margin: 40px auto 0;">
+      <tr>
+        <td style="text-align: center; width: 50%;">
+          <div style="border-top: 1px solid #64748b; display: inline-block; width: 180px; padding-top: 5px; font-size: 13px;">
+            <strong>{{issuerName}}</strong><br>
+            <span style="color: #64748b; font-size: 11px;">{{issuerTitle}}</span>
+          </div>
+        </td>
+        <td style="text-align: center; width: 50%;">
+          <div style="border-top: 1px solid #64748b; display: inline-block; width: 180px; padding-top: 5px; font-size: 13px;">
+            <strong>{{date}}</strong><br>
+            <span style="color: #64748b; font-size: 11px;">Date Issued</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    {{#if certificateId}}
+    <div class="cert-id">Certificate ID: {{certificateId}}</div>
+    {{/if}}
+  </div>
+</body>
+</html>

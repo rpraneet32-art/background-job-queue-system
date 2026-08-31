@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #1e293b; margin: 0; padding: 40px; }
+    .header { border-bottom: 2px solid #3b82f6; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .report-title { font-size: 28px; font-weight: bold; color: #0f172a; margin: 0; }
+    .report-subtitle { font-size: 14px; color: #64748b; margin-top: 5px; }
+    .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 15px; margin-bottom: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .meta-item label { display: block; font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; }
+    .meta-item value { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .section-title { font-size: 18px; font-weight: bold; color: #0f172a; margin-top: 25px; margin-bottom: 15px; border-left: 4px solid #3b82f6; padding-left: 10px; }
+    .summary-text { font-size: 14px; line-height: 1.6; color: #334155; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th { background: #f1f5f9; text-align: left; padding: 10px; font-size: 12px; text-transform: uppercase; color: #475569; border-bottom: 2px solid #cbd5e1; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 class="report-title">{{title}}</h1>
+      <div class="report-subtitle">{{subtitle}}</div>
+    </div>
+  </div>
+
+  <div class="meta-box">
+    <div class="meta-item">
+      <label>Generated On</label>
+      <value>{{generatedDate}}</value>
+    </div>
+    <div class="meta-item">
+      <label>Prepared By</label>
+      <value>{{author}}</value>
+    </div>
+    <div class="meta-item">
+      <label>Period</label>
+      <value>{{period}}</value>
+    </div>
+  </div>
+
+  {{#if summary}}
+  <div class="section-title">Executive Summary</div>
+  <div class="summary-text">{{summary}}</div>
+  {{/if}}
+
+  {{#if metrics}}
+  <div class="section-title">Key Metrics</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Value</th>
+        <th>Target</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each metrics}}
+      <tr>
+        <td><strong>{{name}}</strong></td>
+        <td>{{value}}</td>
+        <td>{{target}}</td>
+        <td>{{status}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+
+  <div class="footer">
+    Generated automatically by Background Job Queue System &bull; Page 1 of 1
+  </div>
+</body>
+</html>

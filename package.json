@@ -33,6 +33,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.2",
     "firebase-admin": "^14.3.0",
+    "handlebars": "^4.7.9",
     "helmet": "^8.3.0",
     "ioredis": "^6.0.0",
     "nodemailer": "^9.0.5",
@@ -46,7 +47,9 @@
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/handlebars": "^4.0.40",
     "@types/node": "^26.2.0",
+    "@types/nodemailer": "^8.0.1",
     "nodemon": "^3.1.14",
     "prisma": "^5.10.0",
     "rimraf": "^6.1.3",
